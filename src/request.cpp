@@ -2,9 +2,13 @@
 
 #include "responses/pimpl.tpp"
 
-namespace responses::detail {
+namespace responses {
+inline namespace v1 {
+namespace detail {
+class Request {};
+}  // namespace detail
 
-}  // namespace responses::impl
+}  // namespace v1
 
-
-namespace responses {}
+template class Pimpl<v1::detail::Request>;
+}  // namespace responses

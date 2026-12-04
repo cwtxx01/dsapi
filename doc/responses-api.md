@@ -36,14 +36,15 @@ Responses API 不等于“输入一个字符串、返回一个字符串”。它
 
 它们是一次 HTTP 调用的两个方向，**不是一个 JSON 中的两个顶层字段**：
 
-```text
-你的应用                                      OpenAI
-   │ POST /v1/responses                         │
-   │ 请求头：鉴权、内容类型                       │
-   │ 请求体：{ model, input, ... } ──────────────>│
-   │                                            │ 生成
-   │<──────── HTTP 状态码、响应头、响应体 ────────│
-   │ 响应体：{ id, status, output, usage, ... }   │
+```mermaid
+sequenceDiagram
+    participant C as 你的应用
+    participant O as OpenAI
+    C->>O: POST /v1/responses
+    Note over C,O: 请求头：鉴权、内容类型<br/>请求体：{ model, input, ... }
+    O->>O: 生成响应
+    O-->>C: HTTP 状态码、响应头、响应体
+    Note over C,O: 响应体：{ id, status, output, usage, ... }
 ```
 
 - **Request（请求）**：由你构造，说明“使用哪个模型、处理什么输入、遵守什么要求”。
