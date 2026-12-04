@@ -1,0 +1,10 @@
+/*
+
+!/cmake
+!/include
+!/src
+!/tests
+!/doc
+
+!.gitignore
+!CMakeLists.txt
