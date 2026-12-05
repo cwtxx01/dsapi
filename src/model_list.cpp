@@ -1,6 +1,6 @@
 #include "dsapi/model_list.hpp"
 
-#include "dsapi/pimpl.tpp"
+#include "dsapi/detail/pimpl.tpp"
 
 namespace dsapi {
 namespace detail {

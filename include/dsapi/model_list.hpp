@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "dsapi/common.hpp"
-#include "pimpl.hpp"
+#include "detail/pimpl.hpp"
 
 namespace dsapi {
 

@@ -8,7 +8,7 @@
 
 #include <utility>
 
-#include "dsapi/pimpl.hpp"
+#include "pimpl.hpp"
 
 namespace dsapi {
 template <typename Impl>
