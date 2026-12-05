@@ -40,13 +40,14 @@ PRIVATE
 )
 
 target_link_libraries(responses
-PRIVATE
+PUBLIC
     nlohmann_json::nlohmann_json
 )
 
 add_library(responses::responses ALIAS responses)
 
 add_library(responses_static STATIC $<TARGET_OBJECTS:responses>)
+target_link_libraries(responses_static PUBLIC nlohmann_json::nlohmann_json)
 
 target_include_directories(responses_static 
 PUBLIC
@@ -67,7 +68,11 @@ if(RESPONSES_TEST)
     target_link_libraries(responses_test 
     PRIVATE 
         responses::responses
+        GTest::gtest_main
     )
+
+    include(GoogleTest)
+    gtest_discover_tests(responses_test)
 endif()
 
 if(RESPONSES_INSTALL)
