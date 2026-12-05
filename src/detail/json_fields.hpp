@@ -93,12 +93,10 @@ void encode(Json& dst, const T& src, M... fields) {
 }
 }  // namespace dsapi::detail
 
-#define DSAPI_NAMED_FIELD(key, name) dsapi::detail::field(key, &Model::name)
-#define DSAPI_FIELD(name) DSAPI_NAMED_FIELD(#name, name)
+#define DSAPI_FIELD(name) dsapi::detail::field(#name, &Model::name)
 // Default-initialized when missing; omitted on output when equal to the
 // default.
-#define DSAPI_DEFAULT_FIELD(key, name) \
-    dsapi::detail::field<true>(key, &Model::name)
+#define DSAPI_DEFAULT_FIELD(name) dsapi::detail::field<true>(#name, &Model::name)
 #define DSAPI_JSON(Type, ...)                           \
     void from_json(const dsapi::Json& src, Type& dst) { \
         using Model = Type;                             \

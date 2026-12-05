@@ -10,20 +10,20 @@ namespace detail {
 class BalanceResponse {
 public:
     bool is_available = false;
-    std::vector<BalanceInfo> info;
+    std::vector<BalanceInfo> balance_infos;
 };
 
 DSAPI_JSON(BalanceResponse, DSAPI_FIELD(is_available),
-           DSAPI_NAMED_FIELD(K_BALANCE_INFOS, info))
+           DSAPI_FIELD(balance_infos))
 }  // namespace detail
 
 DSAPI_PIMPL_JSON(BalanceResponse)
 DSAPI_PIMPL_VALUE(BalanceResponse, bool, is_available)
-DSAPI_PIMPL_GET(BalanceResponse, std::vector<BalanceInfo>, info)
+DSAPI_PIMPL_GET(BalanceResponse, std::vector<BalanceInfo>, balance_infos)
 
-const BalanceInfo& BalanceResponse::info(size_t idx) const {
-    return info().at(idx);
+const BalanceInfo& BalanceResponse::balance_infos(size_t idx) const {
+    return balance_infos().at(idx);
 }
 
-size_t BalanceResponse::size() const { return info().size(); }
+size_t BalanceResponse::size() const { return balance_infos().size(); }
 }  // namespace dsapi

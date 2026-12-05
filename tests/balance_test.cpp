@@ -19,7 +19,7 @@ TEST(Balance, round_trips_balance_response) {
     const dsapi::BalanceResponse response(src);
     EXPECT_TRUE(response.is_available());
     ASSERT_EQ(response.size(), 1u);
-    EXPECT_EQ(response.info(0).total_balance, "12.30");
+    EXPECT_EQ(response.balance_infos(0).total_balance, "12.30");
     EXPECT_EQ(response.to_json(), src);
     EXPECT_EQ(dsapi::BalanceResponse::from_json(src).to_json(), src);
     EXPECT_EQ(json(src.get<dsapi::BalanceResponse>()), src);

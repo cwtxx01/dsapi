@@ -15,13 +15,6 @@ namespace dsapi {
 inline constexpr HttpMethod BALANCE_METHOD = HttpMethod::get;
 inline constexpr char BALANCE_PATH[] = "/user/balance";
 
-inline constexpr char K_IS_AVAILABLE[] = "is_available";
-inline constexpr char K_BALANCE_INFOS[] = "balance_infos";
-inline constexpr char K_CURRENCY[] = "currency";
-inline constexpr char K_TOTAL_BALANCE[] = "total_balance";
-inline constexpr char K_GRANTED_BALANCE[] = "granted_balance";
-inline constexpr char K_TOPPED_UP_BALANCE[] = "topped_up_balance";
-
 namespace detail {
 class BalanceResponse;
 }
@@ -37,7 +30,7 @@ struct BalanceInfo {
     friend void to_json(nlohmann::json& dst, const BalanceInfo& src);
 };
 
-struct BalanceResponse : private dsapi::detail::Pimpl<detail::BalanceResponse> {
+struct BalanceResponse : private detail::Pimpl<detail::BalanceResponse> {
     BalanceResponse();
 
     explicit BalanceResponse(const nlohmann::json& j);
@@ -47,9 +40,9 @@ struct BalanceResponse : private dsapi::detail::Pimpl<detail::BalanceResponse> {
 
     bool is_available() const;
 
-    const std::vector<BalanceInfo>& info() const;
+    const std::vector<BalanceInfo>& balance_infos() const;
 
-    const BalanceInfo& info(size_t idx) const;
+    const BalanceInfo& balance_infos(size_t idx) const;
 
     size_t size() const;
 
