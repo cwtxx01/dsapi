@@ -13,9 +13,12 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 namespace dsapi {
+using Json = nlohmann::json;
+
 enum class HttpMethod { get, post, del };
 
 inline constexpr char DEEPSEEK_API_URL[] = "https://api.deepseek.com";
@@ -23,20 +26,20 @@ inline constexpr char DEEPSEEK_API_URL[] = "https://api.deepseek.com";
 template <typename T>
 using Opt = std::optional<T>;
 
-std::pair<std::string, std::string> make_auth(std::string_view api_key);
+inline std::pair<std::string, std::string> make_auth(std::string_view api_key) {
+    return std::make_pair("Authorization",
+                          std::string("Bearer ").append(api_key));
+}
 
 template <typename T>
-const T& missing_value() {
+constexpr std::decay_t<T> missing_value() {
     using Type = std::decay_t<T>;
     if constexpr (std::is_same_v<Type, int64_t>) {
-        static constexpr int64_t inst = std::numeric_limits<int64_t>::min();
-        return inst;
-    } else if constexpr (std::is_same_v<Type, std::string>) {
-        static const std::string inst{};
-        return inst;
-    } else if constexpr (std::is_same_v<Type, nlohmann::json>) {
-        static const nlohmann::json inst{};
-        return inst;
+        return std::numeric_limits<int64_t>::min();
+    } else if constexpr (std::is_same_v<Type, double>) {
+        return std::numeric_limits<double>::infinity();
+    } else {
+        return {};
     }
 }
 }  // namespace dsapi

@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-#include "common.hpp"
+#include "detail/common.hpp"
 #include "detail/pimpl.hpp"
 
 namespace dsapi {
@@ -81,10 +81,13 @@ struct ModelMeta {
     friend void to_json(nlohmann::json& dst, const ModelMeta& src);
 };
 
-struct ModelListResponse : public Pimpl<detail::ModelListResponse> {
+struct ModelListResponse : private dsapi::detail::Pimpl<detail::ModelListResponse> {
     ModelListResponse();
 
     explicit ModelListResponse(const nlohmann::json&);
+    ~ModelListResponse();
+    ModelListResponse(ModelListResponse&&) noexcept;
+    ModelListResponse& operator=(ModelListResponse&&) noexcept;
 
     // always is "list" if normal
     const std::string& object() const;
@@ -96,6 +99,8 @@ struct ModelListResponse : public Pimpl<detail::ModelListResponse> {
     size_t modellist_length() const;
 
     nlohmann::json to_json() const;
+
+    static ModelListResponse from_json(const nlohmann::json& src);
 
     friend void from_json(const nlohmann::json& src, ModelListResponse& dst);
 

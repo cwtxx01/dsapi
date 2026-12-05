@@ -1,67 +1,29 @@
 #include "dsapi/balance.hpp"
 
-#include "dsapi/detail/pimpl.tpp"
+#include "detail/pimpl_model.hpp"
 
 namespace dsapi {
+DSAPI_JSON(BalanceInfo, DSAPI_FIELD(currency), DSAPI_FIELD(total_balance),
+           DSAPI_FIELD(granted_balance), DSAPI_FIELD(topped_up_balance))
+
 namespace detail {
 class BalanceResponse {
-    bool is_available_ = false;
-    std::vector<BalanceInfo> infos_;
-
 public:
-    BalanceResponse() = default;
-
-    explicit BalanceResponse(const nlohmann::json& j)
-        : is_available_(j.at(K_IS_AVAILABLE).get<bool>()),
-          infos_(j.at(K_BALANCE_INFOS).get<std::vector<BalanceInfo>>()) {}
-
-    bool is_available() const { return is_available_; }
-
-    const std::vector<BalanceInfo>& info() const { return infos_; }
+    bool is_available = false;
+    std::vector<BalanceInfo> info;
 };
+
+DSAPI_JSON(BalanceResponse, DSAPI_FIELD(is_available),
+           DSAPI_NAMED_FIELD(K_BALANCE_INFOS, info))
 }  // namespace detail
 
-template class Pimpl<detail::BalanceResponse>;
-
-void from_json(const nlohmann::json& src, BalanceInfo& dst) {
-    dst = {src.at(K_CURRENCY).get<std::string>(),
-           src.at(K_TOTAL_BALANCE).get<std::string>(),
-           src.at(K_GRANTED_BALANCE).get<std::string>(),
-           src.at(K_TOPPED_UP_BALANCE).get<std::string>()};
-}
-
-void to_json(nlohmann::json& dst, const BalanceInfo& src) {
-    dst = {{K_CURRENCY, src.currency},
-           {K_TOTAL_BALANCE, src.total_balance},
-           {K_GRANTED_BALANCE, src.granted_balance},
-           {K_TOPPED_UP_BALANCE, src.topped_up_balance}};
-}
-
-BalanceResponse::BalanceResponse() = default;
-
-BalanceResponse::BalanceResponse(const nlohmann::json& j) : Pimpl(j) {}
-
-bool BalanceResponse::is_available() const { return impl().is_available(); }
-
-const std::vector<BalanceInfo>& BalanceResponse::info() const {
-    return impl().info();
-}
+DSAPI_PIMPL_JSON(BalanceResponse)
+DSAPI_PIMPL_VALUE(BalanceResponse, bool, is_available)
+DSAPI_PIMPL_GET(BalanceResponse, std::vector<BalanceInfo>, info)
 
 const BalanceInfo& BalanceResponse::info(size_t idx) const {
-    return impl().info().at(idx);
+    return info().at(idx);
 }
 
-size_t BalanceResponse::size() const { return impl().info().size(); }
-
-nlohmann::json BalanceResponse::to_json() const {
-    return {{K_IS_AVAILABLE, is_available()}, {K_BALANCE_INFOS, info()}};
-}
-
-void from_json(const nlohmann::json& src, BalanceResponse& dst) {
-    dst.impl() = detail::BalanceResponse(src);
-}
-
-void to_json(nlohmann::json& dst, const BalanceResponse& src) {
-    dst = src.to_json();
-}
+size_t BalanceResponse::size() const { return info().size(); }
 }  // namespace dsapi

@@ -10,7 +10,7 @@
 
 #include "pimpl.hpp"
 
-namespace dsapi {
+namespace dsapi::detail {
 template <typename Impl>
 template <typename... Args>
 inline Pimpl<Impl>::Pimpl(Args&&... args)
@@ -41,6 +41,6 @@ template <typename Impl>
 inline const Impl& Pimpl<Impl>::impl() const {
     return *impl_;
 }
-}  // namespace dsapi
+}  // namespace dsapi::detail
 
 #endif  // DSAPI_PIMPL_TPP__

@@ -6,7 +6,9 @@
 #ifndef DSAPI_BALANCE_HPP__
 #define DSAPI_BALANCE_HPP__
 
-#include "common.hpp"
+#include <vector>
+
+#include "detail/common.hpp"
 #include "detail/pimpl.hpp"
 
 namespace dsapi {
@@ -35,10 +37,13 @@ struct BalanceInfo {
     friend void to_json(nlohmann::json& dst, const BalanceInfo& src);
 };
 
-struct BalanceResponse : public Pimpl<detail::BalanceResponse> {
+struct BalanceResponse : private dsapi::detail::Pimpl<detail::BalanceResponse> {
     BalanceResponse();
 
     explicit BalanceResponse(const nlohmann::json& j);
+    ~BalanceResponse();
+    BalanceResponse(BalanceResponse&&) noexcept;
+    BalanceResponse& operator=(BalanceResponse&&) noexcept;
 
     bool is_available() const;
 
@@ -49,6 +54,8 @@ struct BalanceResponse : public Pimpl<detail::BalanceResponse> {
     size_t size() const;
 
     nlohmann::json to_json() const;
+
+    static BalanceResponse from_json(const nlohmann::json& src);
 
     friend void from_json(const nlohmann::json& src, BalanceResponse& dst);
 

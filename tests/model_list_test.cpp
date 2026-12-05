@@ -33,6 +33,7 @@ TEST(ModelList, round_trips_extended_metadata) {
     EXPECT_EQ(model.api_caps.anthropic_messages->sys_prompt_update,
               "supported");
     EXPECT_EQ(response.to_json(), src);
+    EXPECT_EQ(dsapi::ModelListResponse::from_json(src).to_json(), src);
 }
 
 TEST(ModelList, converts_response_via_json_adl) {

@@ -8,7 +8,7 @@
 
 #include <memory>
 
-namespace dsapi {
+namespace dsapi::detail {
 template <typename Impl>
 class Pimpl {
     std::unique_ptr<Impl> impl_{nullptr};
@@ -31,6 +31,6 @@ protected:
 
     const Impl& impl() const;
 };
-}  // namespace dsapi
+}  // namespace dsapi::detail
 
 #endif  // DSAPI_PIMPL_HPP__
