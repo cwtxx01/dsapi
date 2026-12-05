@@ -11,10 +11,12 @@
 #include <string>
 #include <vector>
 
-#include "dsapi/common.hpp"
+#include "common.hpp"
 #include "detail/pimpl.hpp"
 
 namespace dsapi {
+inline constexpr HttpMethod MODEL_LIST_METHOD = HttpMethod::get;
+inline constexpr char MODEL_LIST_PATH[] = "/models";
 
 // List response and model metadata (object is shared by both).
 inline constexpr char K_OBJECT[] = "object";
@@ -40,7 +42,7 @@ namespace detail {
 class ModelListResponse;
 }
 
-struct ModelInfo {
+struct ModelMeta {
     struct Effort {
         std::vector<std::string> supported;
         std::string default_effort = missing_value<std::string>();
@@ -75,8 +77,8 @@ struct ModelInfo {
     Effort effort;
     ApiCapabilities api_caps;
 
-    friend void from_json(const nlohmann::json& src, ModelInfo& dst);
-    friend void to_json(nlohmann::json& dst, const ModelInfo& src);
+    friend void from_json(const nlohmann::json& src, ModelMeta& dst);
+    friend void to_json(nlohmann::json& dst, const ModelMeta& src);
 };
 
 struct ModelListResponse : public Pimpl<detail::ModelListResponse> {
@@ -87,9 +89,11 @@ struct ModelListResponse : public Pimpl<detail::ModelListResponse> {
     // always is "list" if normal
     const std::string& object() const;
 
-    const std::vector<ModelInfo>& modellist() const;
+    const std::vector<ModelMeta>& modellist() const;
 
-    const ModelInfo& modellist(size_t idx) const;
+    const ModelMeta& modellist(size_t idx) const;
+
+    size_t modellist_length() const;
 
     nlohmann::json to_json() const;
 

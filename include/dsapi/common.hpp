@@ -18,6 +18,8 @@
 namespace dsapi {
 enum class HttpMethod { get, post, del };
 
+inline constexpr char DEEPSEEK_API_URL[] = "https://api.deepseek.com";
+
 template <typename T>
 using Opt = std::optional<T>;
 

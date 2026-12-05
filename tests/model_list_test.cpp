@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
-
 #include "dsapi/model_list.hpp"
+
+#include <gtest/gtest.h>
 
 namespace {
 using nlohmann::json;
@@ -28,9 +28,10 @@ TEST(ModelList, round_trips_extended_metadata) {
     EXPECT_EQ(response.object(), "list");
     ASSERT_EQ(response.modellist().size(), 1u);
     const auto& model = response.modellist(0);
-    EXPECT_EQ(model.ctx_window, 128000);
+    EXPECT_EQ(model.ctx_window, 128'000);
     ASSERT_TRUE(model.api_caps.anthropic_messages.has_value());
-    EXPECT_EQ(model.api_caps.anthropic_messages->sys_prompt_update, "supported");
+    EXPECT_EQ(model.api_caps.anthropic_messages->sys_prompt_update,
+              "supported");
     EXPECT_EQ(response.to_json(), src);
 }
 
@@ -46,8 +47,9 @@ TEST(ModelList, converts_response_via_json_adl) {
 }
 
 TEST(ModelList, missing_metadata_resets_previous_values) {
-    const json src = {{"id", "example-model"}, {"object", "model"}, {"owned_by", "example"}};
-    dsapi::ModelInfo model;
+    const json src = {
+        {"id", "example-model"}, {"object", "model"}, {"owned_by", "example"}};
+    dsapi::ModelMeta model;
     model.name = "Old Name";
     model.ctx_window = 123;
     model.effort.default_effort = "high";
@@ -63,9 +65,9 @@ TEST(ModelList, missing_metadata_resets_previous_values) {
 
 TEST(ModelList, rejects_missing_required_field_and_wrong_nested_type) {
     json src = {{"id", "example-model"}, {"object", "model"}};
-    EXPECT_THROW(src.get<dsapi::ModelInfo>(), json::out_of_range);
+    EXPECT_THROW(src.get<dsapi::ModelMeta>(), json::out_of_range);
     src["owned_by"] = "example";
     src["api_capabilities"] = {{"anthropic_messages", json::array()}};
-    EXPECT_THROW(src.get<dsapi::ModelInfo>(), json::type_error);
+    EXPECT_THROW(src.get<dsapi::ModelMeta>(), json::type_error);
 }
 }  // namespace
