@@ -20,6 +20,8 @@ namespace dsapi {
 template <typename T>
 using Opt = std::optional<T>;
 
+std::pair<std::string, std::string> make_auth(std::string_view api_key);
+
 template <typename T>
 const T& missing_value() {
     using Type = std::decay_t<T>;
