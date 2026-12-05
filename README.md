@@ -30,7 +30,7 @@ dsapi::Json request_body = request.to_json();
 
 流式接口也只接收单条 JSON 数据：Chat Completions 用 `chat::StreamResponse`，FIM 用 `fim::Response`，Messages 和 Responses 各用自己的 `StreamEvent`。调用方负责提取 SSE 的 `data`，并处理非 JSON 的 `[DONE]` 标记。
 
-文件上传、OCR 和 ASR 请求直接保存 `UploadFile`（文件名、媒体类型、二进制字节）；上传过期参数对应表单字段 `expires_after[anchor]` 和 `expires_after[seconds]`。文件列表的 `ListRequest` 表示查询参数，不是 HTTP 请求体。TTS 响应用 `tts::Response` 保存 WAV 或 PCM 的原始字节，由调用方指定格式。
+文件上传、OCR 和 ASR 请求直接保存 `UploadFile`（文件名、媒体类型、二进制字节）；上传过期参数对应表单字段 `expires_after[anchor]` 和 `expires_after[seconds]`。文件列表的 `ListRequest` 表示查询参数，不是 HTTP 请求体。查询或删除单个文件时，由调用方在 `dsapi::FILES_PATH` 后拼接 `/` 和经过 URL 路径段编码的文件 ID。TTS 响应用 `tts::Response` 保存 WAV 或 PCM 的原始字节，由调用方指定格式。
 
 ## 官方 Python 示例
 

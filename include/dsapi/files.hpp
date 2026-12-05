@@ -3,8 +3,8 @@
 
 #include <vector>
 
-#include "detail/pimpl.hpp"
 #include "detail/json_model.hpp"
+#include "detail/pimpl.hpp"
 #include "upload_file.hpp"
 
 namespace dsapi {
@@ -12,8 +12,8 @@ inline constexpr HttpMethod UPLOAD_FILES_METHOD = HttpMethod::post;
 inline constexpr HttpMethod LIST_FILES_METHOD = HttpMethod::get;
 inline constexpr HttpMethod QUERY_FILES_METHOD = HttpMethod::get;
 inline constexpr HttpMethod DELETE_FILES_METHOD = HttpMethod::del;
-inline constexpr char FILES_PATH[] = "/files";
-inline constexpr char FILE_PATH[] = "/files/{file_id}";
+inline constexpr char FILES_PATH[] =
+    "/files";  ///< Append /<encoded file ID> for retrieve/delete.
 }  // namespace dsapi
 
 namespace dsapi::files {
