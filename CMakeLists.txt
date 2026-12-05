@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 
 
-project(responses
+project(dsapi
     LANGUAGES CXX
 )
 
@@ -10,26 +10,26 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
-option(RESPONSES_TEST "build responses test program" ON)
-option(RESPONSES_INSTALL "enable responses library installation" ON)
+option(DSAPI_TEST "build dsapi test program" ON)
+option(DSAPI_INSTALL "enable dsapi library installation" ON)
 
 include(GNUInstallDirs)
 include(cmake/ThirdParty.cmake)
 
 file(GLOB _src_files CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cpp)
 
-add_library(responses OBJECT ${_src_files})
+add_library(dsapi OBJECT ${_src_files})
 
-target_include_directories(responses 
+target_include_directories(dsapi
 PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
     $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
-target_compile_features(responses PRIVATE cxx_std_17)
+target_compile_features(dsapi PRIVATE cxx_std_17)
 
-target_compile_options(responses 
+target_compile_options(dsapi
 PRIVATE
     $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang>:-Wall>
     $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang>:-Wextra>
@@ -39,42 +39,42 @@ PRIVATE
     $<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/W4>
 )
 
-target_link_libraries(responses
+target_link_libraries(dsapi
 PUBLIC
     nlohmann_json::nlohmann_json
 )
 
-add_library(responses::responses ALIAS responses)
+add_library(dsapi::dsapi ALIAS dsapi)
 
-add_library(responses_static STATIC $<TARGET_OBJECTS:responses>)
-target_link_libraries(responses_static PUBLIC nlohmann_json::nlohmann_json)
+add_library(dsapi_static STATIC $<TARGET_OBJECTS:dsapi>)
+target_link_libraries(dsapi_static PUBLIC nlohmann_json::nlohmann_json)
 
-target_include_directories(responses_static 
+target_include_directories(dsapi_static
 PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
     $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
-add_library(responses::responses_static ALIAS responses_static)
+add_library(dsapi::dsapi_static ALIAS dsapi_static)
 
-if(RESPONSES_TEST)
+if(DSAPI_TEST)
     enable_testing()
 
     file(GLOB _test_files CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tests/*.cpp)
 
-    add_executable(responses_test ${_test_files})
+    add_executable(dsapi_ut ${_test_files})
 
-    target_link_libraries(responses_test 
-    PRIVATE 
-        responses::responses
+    target_link_libraries(dsapi_ut
+    PRIVATE
+        dsapi::dsapi
         GTest::gtest_main
     )
 
     include(GoogleTest)
-    gtest_discover_tests(responses_test)
+    gtest_discover_tests(dsapi_ut)
 endif()
 
-if(RESPONSES_INSTALL)
-
+if(DSAPI_INSTALL)
+    include(cmake/Installation.cmake)
 endif()

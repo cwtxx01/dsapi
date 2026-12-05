@@ -1,6 +1,6 @@
 include(FetchContent)
 
-FetchContent_Declare(json
+FetchContent_Declare(nlohmann_json
     GIT_REPOSITORY https://github.com/nlohmann/json.git
     GIT_TAG v3.12.0
     GIT_SHALLOW TRUE
@@ -10,10 +10,10 @@ FetchContent_Declare(json
 )
 
 FetchContent_MakeAvailable(
-    json
+    nlohmann_json
 )
 
-if(RESPONSES_TEST)
+if(DSAPI_TEST)
     FetchContent_Declare(GTest
         URL https://github.com/google/googletest/releases/download/v1.18.0/googletest-1.18.0.tar.gz
         URL_HASH SHA256=6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5
