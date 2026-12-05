@@ -32,7 +32,9 @@ dsapi::Json request_body = request.to_json();
 
 文件上传、OCR 和 ASR 请求直接保存 `UploadFile`（文件名、媒体类型、二进制字节）；上传过期参数对应表单字段 `expires_after[anchor]` 和 `expires_after[seconds]`。文件列表的 `ListRequest` 表示查询参数，不是 HTTP 请求体。查询或删除单个文件时，由调用方在 `dsapi::FILES_PATH` 后拼接 `/` 和经过 URL 路径段编码的文件 ID。TTS 响应用 `tts::Response` 保存 WAV 或 PCM 的原始字节，由调用方指定格式。
 
-[`examples/`](examples/) 展示如何使用 dsapi 构造 Chat Completions、Responses、Messages 和 FIM 请求，并读取响应。
+[`examples/`](examples/) 展示如何使用 dsapi 构造 Chat Completions、Responses、Messages 和 FIM 请求，并读取响应。运行 `dsapi_json_example --fim`（或 `--chat`、`--responses`、`--messages`）时，示例会依次打印 `Request` 对象序列化后的 JSON、解析所得 `Response` 对象序列化后的 JSON，以及从响应中提取的正文。
+
+模型列表和余额查询无需请求体。设置 `DEEPSEEK_API_KEY` 并安装下列 Python 依赖后，可运行 `dsapi_json_example --model-list` 查看模型 ID，或运行 `dsapi_json_example --balance` 查看账户可用状态和各币种总余额。`--all` 会依次运行全部六个示例。
 
 ## 官方 Python 示例
 

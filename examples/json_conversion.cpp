@@ -3,9 +3,11 @@
 #include <string>
 #include <string_view>
 
+#include <dsapi/balance.hpp>
 #include <dsapi/chat.hpp>
 #include <dsapi/fim.hpp>
 #include <dsapi/messages.hpp>
+#include <dsapi/model_list.hpp>
 #include <dsapi/responses.hpp>
 
 namespace example {
@@ -37,11 +39,18 @@ void show_chat_request() {
 }
 
 #ifdef DSAPI_EXAMPLE_SCRIPTS_DIR
-using example::call_script;
+template<class Response, class Request>
+Response send_request(const char* script, const Request& request) {
+    const Json body = request.to_json();
+    std::cout << "Request:\n" << body.dump(2) << std::endl;
+    auto reply = Response::from_json(example::call_script(script, body));
+    std::cout << "Response:\n" << reply.to_json().dump(2) << '\n';
+    return reply;
+}
 
 std::string run_chat() {
     const auto request = make_chat_request("Say hello.");
-    const auto reply = dsapi::chat::Response::from_json(call_script("chat.py", request.to_json()));
+    const auto reply = send_request<dsapi::chat::Response>("chat.py", request);
     return reply.choices().empty() ? "" :
         reply.choices().front().message.content.value.value_or("");
 }
@@ -53,8 +62,7 @@ std::string run_responses() {
     request.max_output_tokens(32);
     request.reasoning().effort = "none";
     request.stream(false);
-    const auto reply = dsapi::responses::Response::from_json(
-        call_script("responses.py", request.to_json()));
+    const auto reply = send_request<dsapi::responses::Response>("responses.py", request);
     std::string text;
     for (const auto& item : reply.output()) {
         if (!item.content) continue;
@@ -76,8 +84,7 @@ std::string run_messages() {
     auto& message = request.messages().emplace_back();
     message.role = "user";
     message.content = "Say hello.";
-    const auto reply = dsapi::messages::Response::from_json(
-        call_script("messages.py", request.to_json()));
+    const auto reply = send_request<dsapi::messages::Response>("messages.py", request);
     std::string text;
     for (const auto& block : reply.content()) {
         if (block.type == "text" && block.text) text += *block.text;
@@ -93,8 +100,32 @@ std::string run_fim() {
     request.max_tokens().emplace(32);
     request.temperature().emplace(0.0);
     request.stream().emplace(false);
-    const auto reply = dsapi::fim::Response::from_json(call_script("fim.py", request.to_json()));
+    const auto reply = send_request<dsapi::fim::Response>("fim.py", request);
     return reply.choices().empty() ? "" : reply.choices().front().text;
+}
+
+template<class Response>
+Response query(const char* path, const char* script) {
+    std::cout << "GET " << path << std::endl;
+    auto reply = Response::from_json(example::call_script(script, Json::object()));
+    std::cout << "Response:\n" << reply.to_json().dump(2) << '\n';
+    return reply;
+}
+
+std::string run_model_list() {
+    const auto reply = query<dsapi::ModelListResponse>(dsapi::MODEL_LIST_PATH, "model_list.py");
+    std::string result = "Models:";
+    for (const auto& model : reply.data()) result += " " + model.id;
+    return reply.data().empty() ? "Models: (none)" : result;
+}
+
+std::string run_balance() {
+    const auto reply = query<dsapi::BalanceResponse>(dsapi::BALANCE_PATH, "balance.py");
+    std::string result = reply.is_available() ? "Account available" : "Account unavailable";
+    for (const auto& info : reply.balance_infos()) {
+        result += "\nTotal balance: " + info.total_balance + " " + info.currency;
+    }
+    return result;
 }
 
 struct ApiExample {
@@ -108,12 +139,15 @@ constexpr ApiExample api_examples[] = {
     {"--responses", "Responses", run_responses},
     {"--messages", "Messages", run_messages},
     {"--fim", "FIM", run_fim},
+    {"--model-list", "Model list", run_model_list},
+    {"--balance", "Balance", run_balance},
 };
 
 bool show_api(const ApiExample& example) {
     try {
+        std::cout << "=== " << example.name << " ===\n";
         const auto text = example.run();
-        std::cout << example.name << ": " << (text.empty() ? "(no text)" : text)
+        std::cout << "Result: " << (text.empty() ? "(no text)" : text)
                   << std::endl;
         return true;
     } catch (const std::exception& error) {
@@ -147,7 +181,7 @@ int main(int argc, char* argv[]) {
             }
         }
         std::cerr << "Usage: " << argv[0]
-                  << " [--all | --chat | --responses | --messages | --fim]\n";
+                  << " [--all | --chat | --responses | --messages | --fim | --model-list | --balance]\n";
 #else
         std::cerr << "The HTTP examples require Windows or a POSIX system.\n";
 #endif
