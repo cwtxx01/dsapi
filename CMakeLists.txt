@@ -1,7 +1,30 @@
 cmake_minimum_required(VERSION 3.28)
 
+set(_dsapi_version 0.0.0)
+set(DSAPI_GIT_DESCRIPTION "")
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
+    find_package(Git QUIET)
+    if(Git_FOUND)
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" describe --tags --long --always --dirty --abbrev=6
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+            RESULT_VARIABLE _dsapi_git_result
+            OUTPUT_VARIABLE _dsapi_git_description
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            ERROR_QUIET
+        )
+        if(_dsapi_git_result STREQUAL "0")
+            if(_dsapi_git_description MATCHES "^v?([0-9]+[.][0-9]+[.][0-9]+)")
+                set(_dsapi_version "${CMAKE_MATCH_1}")
+            endif()
+            # Preserve quotes in tag names when generating the C++ string literal.
+            string(REPLACE "\"" "\\\"" DSAPI_GIT_DESCRIPTION "${_dsapi_git_description}")
+        endif()
+    endif()
+endif()
 
 project(dsapi
+    VERSION "${_dsapi_version}"
     LANGUAGES CXX
 )
 
@@ -15,6 +38,12 @@ option(DSAPI_INSTALL "enable dsapi library installation" ON)
 
 include(GNUInstallDirs)
 include(cmake/ThirdParty.cmake)
+
+configure_file(
+    "cmake/dsapi_predef.hpp.in"
+    "${PROJECT_BINARY_DIR}/include/dsapi/dsapi_predef.hpp"
+    @ONLY
+)
 
 file(GLOB _src_files CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cpp)
 

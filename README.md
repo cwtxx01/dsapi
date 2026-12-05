@@ -45,8 +45,23 @@ python scripts/chat.py
 
 ## 构建与测试
 
+CMake 配置时只运行一次 `git describe`。生成的 `<dsapi/dsapi_predef.hpp>` 中，`dsapi::DSAPI_GIT_DESCRIPTION` 保留完整结果（如 `v1.2.3-2-g37d3fa-dirty`）；如果描述以 `v1.2.3` 或 `1.2.3` 这样的版本号开头，`PROJECT_VERSION` 和 `dsapi::DSAPI_VERSION_STR` 就是 `1.2.3`，否则为 `0.0.0`。没有可达标签时仅显示短哈希及可选的 `-dirty`，没有 Git 信息时为空。提交、标签或工作区状态变化后，重新配置即可更新版本。
+
 ```sh
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+## 安装
+
+构建完成后，运行 `cmake --install build --prefix /path/to/prefix` 安装静态库、头文件（包括生成的版本头）和 CMake 包配置。若构建时通过 FetchContent 获取了 `nlohmann_json`，它也会一同安装；否则消费端需要能找到现有的 `nlohmann_json 3.12.0`。
+
+消费项目可通过 `CMAKE_PREFIX_PATH` 指定安装前缀，并链接导出的目标：
+
+```cmake
+find_package(dsapi CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE dsapi::dsapi_static)
+```
+
+不需要安装时，可在配置时设置 `-DDSAPI_INSTALL=OFF`。

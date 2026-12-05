@@ -1,0 +1,24 @@
+/******************************************
+ *@file         dsapi_predef.hpp
+ *@brief
+ *@date         26-12-05
+ ******************************************/
+#ifndef DSAPI_PREDEF_HPP__
+#define DSAPI_PREDEF_HPP__
+
+#include <string_view>
+
+// clang-format off
+
+#define DSAPI_MAJOR_VERSION @PROJECT_VERSION_MAJOR@
+#define DSAPI_MINOR_VERSION @PROJECT_VERSION_MINOR@
+#define DSAPI_PATCH_VERSION @PROJECT_VERSION_PATCH@
+
+namespace dsapi {
+inline constexpr std::string_view DSAPI_VERSION_STR{"@PROJECT_VERSION@"};
+inline constexpr std::string_view DSAPI_GIT_DESCRIPTION{"@DSAPI_GIT_DESCRIPTION@"};
+}  // namespace dsapi
+
+// clang-format on
+
+#endif  // DSAPI_PREDEF_HPP__
