@@ -107,4 +107,7 @@ endif()
 
 if(DSAPI_INSTALL)
     include(cmake/Installation.cmake)
+    if(PROJECT_IS_TOP_LEVEL)
+        include(cmake/Packaging.cmake)
+    endif()
 endif()

@@ -65,3 +65,13 @@ target_link_libraries(my_app PRIVATE dsapi::dsapi_static)
 ```
 
 不需要安装时，可在配置时设置 `-DDSAPI_INSTALL=OFF`。
+
+## 打包
+
+将 dsapi 作为顶层项目构建且启用 `DSAPI_INSTALL` 时，构建后可用 CPack 生成 `.tar.gz` 和 `.zip` 安装归档：
+
+```sh
+cpack --config build/CPackConfig.cmake -B build/packages
+```
+
+只生成一种格式时，追加 `-G TGZ` 或 `-G ZIP`。归档内容与 `cmake --install` 一致。
