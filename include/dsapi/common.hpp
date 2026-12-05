@@ -16,6 +16,7 @@
 #include <utility>
 
 namespace dsapi {
+enum class HttpMethod { get, post, del };
 
 template <typename T>
 using Opt = std::optional<T>;
