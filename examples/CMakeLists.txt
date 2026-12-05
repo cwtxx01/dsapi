@@ -1,7 +1,9 @@
 cmake_minimum_required(VERSION 3.28)
 project(dsapi_example LANGUAGES CXX)
 
-find_package(dsapi CONFIG REQUIRED)
+if(NOT TARGET dsapi::dsapi_static)
+    find_package(dsapi CONFIG REQUIRED)
+endif()
 add_executable(dsapi_json_example json_conversion.cpp)
 target_link_libraries(dsapi_json_example PRIVATE dsapi::dsapi_static)
 if(WIN32)

@@ -59,7 +59,12 @@ ctest --test-dir build --output-on-failure
 
 构建完成后，运行 `cmake --install build --prefix /path/to/prefix` 安装静态库、头文件（包括生成的版本头）和 CMake 包配置。若构建时通过 FetchContent 获取了 `nlohmann_json`，它也会一同安装；否则消费端需要能找到现有的 `nlohmann_json 3.12.0`。
 
-安装时也会复制 C++ 示例源码和 Python 脚本，默认位置分别是 `<prefix>/share/dsapi/examples/` 和 `<prefix>/share/dsapi/scripts/`。示例是独立的 CMake 项目，不随主项目编译。安装不会运行脚本或安装 Python 依赖。
+示例有两个独立的 CMake 开关，默认均为 `ON`：
+
+- `DSAPI_EXAMPLE`：控制 `dsapi_json_example` 是否随主项目编译。设为 `OFF` 不影响示例安装。
+- `DSAPI_INSTALL_EXAMPLE`：启用 `DSAPI_INSTALL` 时，控制是否安装 C++ 示例源码和 Python 脚本，默认路径分别为 `<prefix>/share/dsapi/examples/` 和 `<prefix>/share/dsapi/scripts/`。设为 `OFF` 不影响示例编译。
+
+安装后的示例源码可独立构建。安装不会复制示例可执行文件、运行脚本或安装 Python 依赖。
 
 消费项目可通过 `CMAKE_PREFIX_PATH` 指定安装前缀，并链接导出的目标：
 

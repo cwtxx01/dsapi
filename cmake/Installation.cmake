@@ -2,14 +2,16 @@ include(CMakePackageConfigHelpers)
 
 set(_dsapi_cmake_install_dir "${CMAKE_INSTALL_LIBDIR}/cmake/dsapi")
 
-install(DIRECTORY "${PROJECT_SOURCE_DIR}/examples/"
-    DESTINATION "${CMAKE_INSTALL_DATADIR}/dsapi/examples"
-    FILES_MATCHING PATTERN "*.cpp" PATTERN "CMakeLists.txt"
-)
-install(DIRECTORY "${PROJECT_SOURCE_DIR}/scripts/"
-    DESTINATION "${CMAKE_INSTALL_DATADIR}/dsapi/scripts"
-    FILES_MATCHING PATTERN "*.py" PATTERN "__pycache__" EXCLUDE
-)
+if(DSAPI_INSTALL_EXAMPLE)
+    install(DIRECTORY "${PROJECT_SOURCE_DIR}/examples/"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/dsapi/examples"
+        FILES_MATCHING PATTERN "*.cpp" PATTERN "CMakeLists.txt"
+    )
+    install(DIRECTORY "${PROJECT_SOURCE_DIR}/scripts/"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/dsapi/scripts"
+        FILES_MATCHING PATTERN "*.py" PATTERN "__pycache__" EXCLUDE
+    )
+endif()
 
 install(TARGETS dsapi_static
     EXPORT dsapiTargets

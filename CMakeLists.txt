@@ -34,6 +34,8 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 option(DSAPI_TEST "build dsapi test program" ON)
+option(DSAPI_EXAMPLE "build dsapi example with the library" ON)
+option(DSAPI_INSTALL_EXAMPLE "install dsapi example sources and scripts" ON)
 option(DSAPI_INSTALL "enable dsapi library installation" ON)
 
 include(GNUInstallDirs)
@@ -87,6 +89,10 @@ PUBLIC
 )
 
 add_library(dsapi::dsapi_static ALIAS dsapi_static)
+
+if(DSAPI_EXAMPLE)
+    add_subdirectory(examples)
+endif()
 
 if(DSAPI_TEST)
     enable_testing()
