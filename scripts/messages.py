@@ -1,6 +1,8 @@
 # Install the SDK first: pip install anthropic
 # Set DEEPSEEK_API_KEY to your API key before running this example.
+import json
 import os
+import sys
 from anthropic import Anthropic
 
 client = Anthropic(
@@ -9,11 +11,12 @@ client = Anthropic(
     timeout=60.0,
 )
 
-message = client.messages.create(
+body = json.loads(sys.argv[1]) if len(sys.argv) > 1 else dict(
     model="deepseek-flash",
     messages=[{"role": "user", "content": "Say hello."}],
     max_tokens=32,
     thinking={"type": "disabled"},
     stream=False,
 )
-print(message.model_dump_json(indent=2))
+message = client.messages.create(**body)
+print(message.model_dump_json(indent=2, exclude_unset=True))

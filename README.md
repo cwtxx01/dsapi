@@ -32,6 +32,8 @@ dsapi::Json request_body = request.to_json();
 
 文件上传、OCR 和 ASR 请求直接保存 `UploadFile`（文件名、媒体类型、二进制字节）；上传过期参数对应表单字段 `expires_after[anchor]` 和 `expires_after[seconds]`。文件列表的 `ListRequest` 表示查询参数，不是 HTTP 请求体。查询或删除单个文件时，由调用方在 `dsapi::FILES_PATH` 后拼接 `/` 和经过 URL 路径段编码的文件 ID。TTS 响应用 `tts::Response` 保存 WAV 或 PCM 的原始字节，由调用方指定格式。
 
+[`examples/`](examples/) 展示如何使用 dsapi 构造 Chat Completions、Responses、Messages 和 FIM 请求，并读取响应。
+
 ## 官方 Python 示例
 
 [`scripts/`](scripts/) 下有 15 个接口的独立示例，与官方 API 参考页对应。先安装依赖并在环境中设置 `DEEPSEEK_API_KEY`，再运行所需的脚本：
@@ -56,6 +58,8 @@ ctest --test-dir build --output-on-failure
 ## 安装
 
 构建完成后，运行 `cmake --install build --prefix /path/to/prefix` 安装静态库、头文件（包括生成的版本头）和 CMake 包配置。若构建时通过 FetchContent 获取了 `nlohmann_json`，它也会一同安装；否则消费端需要能找到现有的 `nlohmann_json 3.12.0`。
+
+安装时也会复制 C++ 示例源码和 Python 脚本，默认位置分别是 `<prefix>/share/dsapi/examples/` 和 `<prefix>/share/dsapi/scripts/`。示例是独立的 CMake 项目，不随主项目编译。安装不会运行脚本或安装 Python 依赖。
 
 消费项目可通过 `CMAKE_PREFIX_PATH` 指定安装前缀，并链接导出的目标：
 

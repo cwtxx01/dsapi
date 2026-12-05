@@ -5,6 +5,7 @@
 !/src
 !/tests
 !/scripts
+!/examples
 !/doc
 
 !.gitignore

@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.28)
+project(dsapi_example LANGUAGES CXX)
+
+find_package(dsapi CONFIG REQUIRED)
+add_executable(dsapi_json_example json_conversion.cpp)
+target_link_libraries(dsapi_json_example PRIVATE dsapi::dsapi_static)
+if(WIN32)
+    target_sources(dsapi_json_example PRIVATE windows_example.cpp)
+elseif(UNIX)
+    target_sources(dsapi_json_example PRIVATE linux_example.cpp)
+endif()
+if(WIN32 OR UNIX)
+    target_compile_definitions(dsapi_json_example PRIVATE
+        DSAPI_EXAMPLE_SCRIPTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../scripts")
+endif()
+if(MSVC)
+    target_compile_options(dsapi_json_example PRIVATE /utf-8)
+endif()
