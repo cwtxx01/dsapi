@@ -91,12 +91,96 @@ void encode(Json& dst, const T& src, M... fields) {
     (write_member(tmp, src, fields), ...);
     dst = std::move(tmp);
 }
+
+template <typename T>
+struct OptTrait : std::false_type {};
+
+template <typename U>
+struct OptTrait<Opt<U>> : std::true_type {
+    using value_type = U;
+};
+
+template <typename T>
+static constexpr bool is_optional = OptTrait<T>::value;
+
+template <typename T>
+struct NullableTrait : std::false_type {};
+
+template <typename U>
+struct NullableTrait<Nullable<U>> : std::true_type {
+    using value_type = U;
+};
+
+template <typename T>
+static constexpr bool is_nullable = NullableTrait<T>::value;
+
+template <typename T>
+struct ArrayTrait : std::false_type {};
+
+template <typename U>
+struct ArrayTrait<std::vector<U>> : std::true_type {
+    using value_type = U;
+};
+
+template <typename U, size_t N>
+struct ArrayTrait<std::array<U, N>> : std::true_type {
+    using value_type = U;
+};
+
+template <typename T>
+static constexpr bool is_array = ArrayTrait<T>::value;
+
+template <typename T>
+static constexpr bool is_string =
+    std::is_same_v<T, std::string> || std::is_same_v<T, std::string_view>;
+
+template <typename T>
+const std::string_view basic_type_description() {
+    using Type = std::decay_t<T>;
+    if constexpr (std::is_same_v<Type, int64_t>) {
+        static constexpr char INTEGER_TYPENAME[] = "integer";
+        return INTEGER_TYPENAME;
+    } else if constexpr (std::is_same_v<Type, double>) {
+        static constexpr char NUMBER_TYPENAME[] = "number";
+        return NUMBER_TYPENAME;
+    } else if constexpr (is_array<Type>) {
+        static constexpr char ARRAY_TYPENAME[] = "array";
+        return ARRAY_TYPENAME;
+    } else if constexpr (is_string<Type>) {
+        static constexpr char STRING_TYPENAME[] = "string";
+        return STRING_TYPENAME;
+    } else {
+        static constexpr char OBJECT_TYPENAME[] = "object";
+        return OBJECT_TYPENAME;
+    }
+}
+
+template <typename T>
+const std::string_view field_typelist_description() {
+    using Type = std::decay_t<T>;
+    if constexpr (is_optional<Type>) {
+        static const std::string type_list =
+            std::string("optional,")
+                .append(field_typelist_description<Type::value_type>());
+        return type_list;
+    } else if constexpr (is_nullable<Type>) {
+        static const std::string type_list =
+            std::string("nullable,")
+                .append(field_typelist_description<Type::value_type>());
+        return type_list;
+    } else {
+        return basic_type_description<Type>();
+    }
+}
 }  // namespace dsapi::detail
 
 #define DSAPI_FIELD(name) dsapi::detail::field(#name, &Model::name)
 // Default-initialized when missing; omitted on output when equal to the
 // default.
-#define DSAPI_DEFAULT_FIELD(name) dsapi::detail::field<true>(#name, &Model::name)
+
+#define DSAPI_DEFAULT_FIELD(name) \
+    dsapi::detail::field<true>(#name, &Model::name)
+
 #define DSAPI_JSON(Type, ...)                           \
     void from_json(const dsapi::Json& src, Type& dst) { \
         using Model = Type;                             \
