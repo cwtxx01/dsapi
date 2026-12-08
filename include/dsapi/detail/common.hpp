@@ -7,7 +7,6 @@
 #ifndef DSAPI_COMMON_HPP__
 #define DSAPI_COMMON_HPP__
 
-#include <array>
 #include <cstdint>
 #include <limits>
 #include <nlohmann/json.hpp>
@@ -16,7 +15,6 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
-#include <vector>
 
 namespace dsapi {
 using Json = nlohmann::json;
@@ -51,6 +49,17 @@ constexpr std::decay_t<T> missing_value() {
         return Type{};
     }
 }
+
+class Literal {
+    std::string_view literal_;
+
+public:
+    explicit Literal(std::string_view key) : literal_(make(key)) {}
+
+    operator std::string_view() const noexcept { return literal_; }
+
+    static std::string_view make(std::string_view);
+};
 
 }  // namespace dsapi
 
