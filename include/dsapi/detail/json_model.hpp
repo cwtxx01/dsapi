@@ -52,25 +52,7 @@ struct FieldSchema {
     std::vector<FieldSchema> elements;
     std::string extra;
 
-    std::array<std::string, FIELD_SIZE> to_fields() const {
-        return std::array<std::string, FIELD_SIZE>{
-            std::string(name),
-            std::string(types),
-            required ? "true" : "false",
-            nullable ? "true" : "false",
-            [this]() {
-                std::string elements_str;
-                for (const auto& elem : elements) {
-                    if (elements_str.empty()) {
-                        elements_str.append(elem.name);
-                    } else {
-                        elements_str.append(1, DELIM).append(elem.name);
-                    }
-                }
-                return elements_str;
-            }(),
-            extra};
-    }
+    std::array<std::string, FIELD_SIZE> to_text() const;
 };
 
 template <typename T>
@@ -98,151 +80,127 @@ concept JsonModelLike =
 
 enum class TextMode { list, table, markdown };
 
+template <typename T>
+using Row = std::array<T, FieldSchema::FIELD_SIZE>;
+
 template <JsonModelLike Model>
 class Schema {
-    template <typename T>
-    using Columns = std::array<T, FieldSchema::FIELD_SIZE>;
-
-    inline static constexpr Columns<std::string_view> HEADERS{
+    inline static constexpr Row<std::string_view> HEADERS{
         "path", "types", "required", "nullable", "constraints", "description"};
 
-    static void collect_rows(const FieldSchema& description,
+    static void collect_rows(const FieldSchema& field_schema,
                              const std::string& prefix,
-                             std::vector<Columns<std::string>>& table);
+                             std::vector<Row<std::string>>& table) {
+        auto row = field_schema.to_text();
+        if (!prefix.empty()) {
+            row[0] = prefix + "." + row[0];
+        }
+        const auto path =
+            field_schema.elements.empty() ? std::string{} : row[0];
+        table.push_back(std::move(row));
 
-    static void append_markdown_cell(std::string_view field, std::string& text);
+        for (const auto& child : field_schema.elements) {
+            collect_rows(child, path, table);
+        }
+    }
+
+    static void append_markdown_cell(std::string_view field,
+                                     std::string& text) {
+        for (size_t i = 0; i < field.size(); ++i) {
+            const auto ch = field[i];
+            if (ch == '\r' || ch == '\n') {
+                if (ch == '\r' && i + 1 < field.size() &&
+                    field[i + 1] == '\n') {
+                    ++i;
+                }
+                text.append("<br>");
+            } else {
+                if (ch == '|' || ch == '\\') {
+                    text.push_back('\\');
+                }
+                text.push_back(ch);
+            }
+        }
+    }
 
     template <typename Cell>
-    static void append_row(TextMode mode, const Columns<Cell>& row,
-                           const Columns<size_t>& widths, std::string& text);
-
-    static std::string make_border(const Columns<size_t>& widths);
-
-public:
-    const std::vector<FieldSchema>& as_fields() const;
-
-    std::string as_text(TextMode mode = TextMode::list) const;
-
-    nlohmann::json as_json() const;
-};
-
-template <JsonModelLike Model>
-inline void Schema<Model>::collect_rows(
-    const FieldSchema& description, const std::string& prefix,
-    std::vector<Columns<std::string>>& table) {
-    auto row = description.to_fields();
-    if (!prefix.empty()) {
-        row[0] = prefix + "." + row[0];
-    }
-    const auto path = description.elements.empty() ? std::string{} : row[0];
-    table.push_back(std::move(row));
-
-    for (const auto& child : description.elements) {
-        collect_rows(child, path, table);
-    }
-}
-
-template <JsonModelLike Model>
-inline void Schema<Model>::append_markdown_cell(std::string_view field,
-                                                std::string& text) {
-    for (size_t i = 0; i < field.size(); ++i) {
-        const auto ch = field[i];
-        if (ch == '\r' || ch == '\n') {
-            if (ch == '\r' && i + 1 < field.size() && field[i + 1] == '\n') {
-                ++i;
-            }
-            text.append("<br>");
-        } else {
-            if (ch == '|' || ch == '\\') {
-                text.push_back('\\');
-            }
-            text.push_back(ch);
-        }
-    }
-}
-
-template <JsonModelLike Model>
-template <typename Cell>
-inline void Schema<Model>::append_row(TextMode mode, const Columns<Cell>& row,
-                                      const Columns<size_t>& widths,
-                                      std::string& text) {
-    for (size_t i = 0; i < row.size(); ++i) {
-        text.append("| ");
-        if (mode == TextMode::markdown) {
-            append_markdown_cell(row[i], text);
-        } else {
-            text.append(row[i]);
-            if (mode == TextMode::table) {
-                text.append(widths[i] - row[i].size(), ' ');
-            }
-        }
-        text.push_back(' ');
-    }
-    text.append("|\n");
-}
-
-template <JsonModelLike Model>
-inline std::string Schema<Model>::make_border(const Columns<size_t>& widths) {
-    std::string border{"+"};
-    for (const auto width : widths) {
-        border.append(width + 2, '-').push_back('+');
-    }
-    border.push_back('\n');
-    return border;
-}
-
-template <JsonModelLike Model>
-inline const std::vector<FieldSchema>& Schema<Model>::as_fields() const {
-    return JsonModel<Model>::schema();
-}
-template <JsonModelLike Model>
-inline std::string Schema<Model>::as_text(TextMode mode) const {
-    std::vector<Columns<std::string>> table;
-    for (const auto& description : as_fields()) {
-        collect_rows(description, "", table);
-    }
-
-    Columns<size_t> widths{};
-    std::string border;
-    std::string result;
-    if (mode == TextMode::table) {
-        for (size_t i = 0; i < HEADERS.size(); ++i) {
-            widths[i] = HEADERS[i].size();
-        }
-        for (const auto& row : table) {
-            for (size_t i = 0; i < row.size(); ++i) {
-                const auto width = row[i].size();
-                if (width > widths[i]) {
-                    widths[i] = width;
+    static void append_row(TextMode mode, const Row<Cell>& row,
+                           const Row<size_t>& widths, std::string& text) {
+        for (size_t i = 0; i < row.size(); ++i) {
+            text.append("| ");
+            if (mode == TextMode::markdown) {
+                append_markdown_cell(row[i], text);
+            } else {
+                text.append(row[i]);
+                if (mode == TextMode::table) {
+                    text.append(widths[i] - row[i].size(), ' ');
                 }
             }
+            text.push_back(' ');
         }
-        border = make_border(widths);
-        result.append(border);
-        append_row(mode, HEADERS, widths, result);
-        result.append(border);
-    } else if (mode == TextMode::markdown) {
-        append_row(mode, HEADERS, widths, result);
-        for (size_t i = 0; i < HEADERS.size(); ++i) {
-            result.append("|---");
+        text.append("|\n");
+    }
+
+    static std::string make_border(const Row<size_t>& widths) {
+        std::string border{"+"};
+        for (const auto width : widths) {
+            border.append(width + 2, '-').push_back('+');
         }
-        result.append("|\n");
+        border.push_back('\n');
+        return border;
     }
 
-    for (const auto& row : table) {
-        append_row(mode, row, widths, result);
+public:
+    const std::vector<FieldSchema>& as_fields() const {
+        return JsonModel<Model>::schema();
     }
 
-    if (mode == TextMode::table && !table.empty()) {
-        result.append(border);
+    std::string as_text(TextMode mode = TextMode::list) const {
+        std::vector<Row<std::string>> table;
+        for (const auto& description : as_fields()) {
+            collect_rows(description, "", table);
+        }
+
+        Row<size_t> widths{};
+        std::string border;
+        std::string result;
+        if (mode == TextMode::table) {
+            for (size_t i = 0; i < HEADERS.size(); ++i) {
+                widths[i] = HEADERS[i].size();
+            }
+            for (const auto& row : table) {
+                for (size_t i = 0; i < row.size(); ++i) {
+                    const auto width = row[i].size();
+                    if (width > widths[i]) {
+                        widths[i] = width;
+                    }
+                }
+            }
+            border = make_border(widths);
+            result.append(border);
+            append_row(mode, HEADERS, widths, result);
+            result.append(border);
+        } else if (mode == TextMode::markdown) {
+            append_row(mode, HEADERS, widths, result);
+            for (size_t i = 0; i < HEADERS.size(); ++i) {
+                result.append("|---");
+            }
+            result.append("|\n");
+        }
+
+        for (const auto& row : table) {
+            append_row(mode, row, widths, result);
+        }
+
+        if (mode == TextMode::table && !table.empty()) {
+            result.append(border);
+        }
+
+        return result;
     }
 
-    return result;
-}
-template <JsonModelLike Model>
-inline nlohmann::json Schema<Model>::as_json() const {
-    return {};
-}
+    nlohmann::json as_json() const { return {}; }
+};
 }  // namespace dsapi
 
 #endif  // DSAPI_DETAIL_JSON_MODEL_HPP__

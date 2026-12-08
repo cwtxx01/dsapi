@@ -61,11 +61,11 @@ static_assert(!SupportsSchema<SchemaOnlyModel>);
 TEST(SchemaText, list_is_default_and_flattens_nested_fields) {
     const Schema<NestedModel> schema;
     const auto expected =
-        "| request | object | true | false | id,options | root |\n"
-        "| request.id | string | true | true |  | required id |\n"
-        "| request.options | object | false | false | enabled |  |\n"
-        "| request.options.enabled | bool | false | true |  | flag |\n"
-        "| status | string | true | false |  |  |\n";
+        "| request | object | yes | no | id,options | root |\n"
+        "| request.id | string | yes | yes |  | required id |\n"
+        "| request.options | object | no | no | enabled |  |\n"
+        "| request.options.enabled | bool | no | yes |  | flag |\n"
+        "| status | string | yes | no |  |  |\n";
 
     EXPECT_EQ(schema.as_text(), expected);
     EXPECT_EQ(schema.as_text(TextMode::list), expected);
@@ -78,11 +78,11 @@ TEST(SchemaText, table_pads_each_column_to_the_widest_cell) {
         R"(+-------------------------+--------+----------+----------+-------------+-------------+
 | path                    | types  | required | nullable | constraints | description |
 +-------------------------+--------+----------+----------+-------------+-------------+
-| request                 | object | true     | false    | id,options  | root        |
-| request.id              | string | true     | true     |             | required id |
-| request.options         | object | false    | false    | enabled     |             |
-| request.options.enabled | bool   | false    | true     |             | flag        |
-| status                  | string | true     | false    |             |             |
+| request                 | object | yes      | no       | id,options  | root        |
+| request.id              | string | yes      | yes      |             | required id |
+| request.options         | object | no       | no       | enabled     |             |
+| request.options.enabled | bool   | no       | yes      |             | flag        |
+| status                  | string | yes      | no       |             |             |
 +-------------------------+--------+----------+----------+-------------+-------------+
 )");
 }
@@ -92,11 +92,11 @@ TEST(SchemaText, markdown_uses_a_header_and_unpadded_rows) {
     EXPECT_EQ(schema.as_text(TextMode::markdown),
               "| path | types | required | nullable | constraints | description |\n"
               "|---|---|---|---|---|---|\n"
-              "| request | object | true | false | id,options | root |\n"
-              "| request.id | string | true | true |  | required id |\n"
-              "| request.options | object | false | false | enabled |  |\n"
-              "| request.options.enabled | bool | false | true |  | flag |\n"
-              "| status | string | true | false |  |  |\n");
+              "| request | object | yes | no | id,options | root |\n"
+              "| request.id | string | yes | yes |  | required id |\n"
+              "| request.options | object | no | no | enabled |  |\n"
+              "| request.options.enabled | bool | no | yes |  | flag |\n"
+              "| status | string | yes | no |  |  |\n");
 }
 
 TEST(SchemaText, markdown_keeps_pipes_and_line_breaks_inside_cells) {
@@ -104,7 +104,7 @@ TEST(SchemaText, markdown_keeps_pipes_and_line_breaks_inside_cells) {
     EXPECT_EQ(schema.as_text(TextMode::markdown),
               "| path | types | required | nullable | constraints | description |\n"
               "|---|---|---|---|---|---|\n"
-              "| value | string\\|integer | true | false |  | "
+              "| value | string\\|integer | yes | no |  | "
               "a\\\\b\\|c<br>next<br>line<br>last |\n");
 }
 

@@ -5,6 +5,7 @@
 #include <mutex>
 #include <shared_mutex>
 #include <unordered_set>
+#include "dsapi/detail/json_model.hpp"
 
 namespace dsapi {
 namespace {
@@ -33,5 +34,25 @@ std::string_view Literal::from(std::string_view key) {
     // Another thread may have inserted the key after the read lock was
     // released.
     return *literals.emplace(key).first;
+}
+
+Row<std::string> FieldSchema::to_text() const {
+    return Row<std::string>{
+        std::string(name),
+        std::string(types),
+        required ? "yes" : "no",
+        nullable ? "yes" : "no",
+        [this]() {
+            std::string elements_str;
+            for (const auto& elem : elements) {
+                if (elements_str.empty()) {
+                    elements_str.append(elem.name);
+                } else {
+                    elements_str.append(1, DELIM).append(elem.name);
+                }
+            }
+            return elements_str;
+        }(),
+        extra};
 }
 }  // namespace dsapi
