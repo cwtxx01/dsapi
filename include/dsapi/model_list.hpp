@@ -69,7 +69,6 @@ struct ModelListResponse : private detail::Pimpl<detail::ModelListResponse> {
     ModelListResponse(ModelListResponse&&) noexcept;
     ModelListResponse& operator=(ModelListResponse&&) noexcept;
 
-    // always is "list" if normal
     const std::string& object() const;
 
     const std::vector<ModelMeta>& data() const;

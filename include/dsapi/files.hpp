@@ -3,9 +3,9 @@
 
 #include <vector>
 
+#include "detail/common.hpp"
 #include "detail/json_model.hpp"
 #include "detail/pimpl.hpp"
-#include "upload_file.hpp"
 
 namespace dsapi {
 inline constexpr HttpMethod UPLOAD_FILES_METHOD = HttpMethod::post;

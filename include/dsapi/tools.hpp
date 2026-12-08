@@ -3,9 +3,9 @@
 
 #include <vector>
 
-#include "detail/pimpl.hpp"
+#include "detail/common.hpp"
 #include "detail/json_model.hpp"
-#include "upload_file.hpp"
+#include "detail/pimpl.hpp"
 
 namespace dsapi {
 inline constexpr HttpMethod WEB_SEARCH_METHOD = HttpMethod::post;

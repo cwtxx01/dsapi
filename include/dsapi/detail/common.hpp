@@ -21,6 +21,13 @@
 namespace dsapi {
 using Json = nlohmann::json;
 
+// A binary string owns the complete file, including any embedded NUL bytes.
+struct UploadFile {
+    std::string filename;
+    std::string content_type;
+    std::string bytes;
+};
+
 enum class HttpMethod { get, post, del };
 
 inline constexpr char DEEPSEEK_API_URL[] = "https://api.deepseek.com";

@@ -109,6 +109,8 @@ public:
     const std::vector<FieldDescription>& as_fields() const;
 
     std::string as_text(TextMode mode = TextMode::list) const;
+
+    nlohmann::json as_json() const;
 };
 
 template <JsonModelLike Model>
@@ -223,6 +225,10 @@ inline std::string Schema<Model>::as_text(TextMode mode) const {
     }
 
     return result;
+}
+template <JsonModelLike Model>
+inline nlohmann::json Schema<Model>::as_json() const {
+    return {};
 }
 }  // namespace dsapi
 

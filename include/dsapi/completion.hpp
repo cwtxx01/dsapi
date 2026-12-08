@@ -1,8 +1,6 @@
 #ifndef DSAPI_COMPLETION_HPP__
 #define DSAPI_COMPLETION_HPP__
 
-#include <vector>
-
 #include "detail/pimpl.hpp"
 #include "detail/json_model.hpp"
 
@@ -35,8 +33,7 @@ struct PromptTokensDetails : dsapi::JsonModel<PromptTokensDetails> {
     friend void to_json(Json& dst, const PromptTokensDetails& src);
 };
 
-struct CompletionTokensDetails
-    : dsapi::JsonModel<CompletionTokensDetails> {
+struct CompletionTokensDetails : dsapi::JsonModel<CompletionTokensDetails> {
     Opt<int64_t> reasoning_tokens;
     Opt<int64_t> safety_tokens;
 
