@@ -28,22 +28,35 @@ struct Nullable {
     }
 };
 
-struct FieldDescription {
+struct FieldSchema;
+
+struct ValueSchema {
+    std::string_view types;
+    std::string description;
+    std::vector<FieldSchema> properties;
+    std::vector<ValueSchema> items;
+    Opt<int64_t> min_items;
+    Opt<int64_t> max_items;
+    bool nullable;
+};
+
+struct FieldSchema {
     inline static constexpr size_t FIELD_SIZE = 6;
     inline static constexpr char DELIM = ',';
 
     std::string_view name;
+    ValueSchema value;
+    bool required;
     std::string_view types;
-    bool optional;
     bool nullable;
-    std::vector<FieldDescription> elements;
+    std::vector<FieldSchema> elements;
     std::string extra;
 
     std::array<std::string, FIELD_SIZE> to_fields() const {
         return std::array<std::string, FIELD_SIZE>{
             std::string(name),
             std::string(types),
-            optional ? "true" : "false",
+            required ? "true" : "false",
             nullable ? "true" : "false",
             [this]() {
                 std::string elements_str;
@@ -68,7 +81,7 @@ struct JsonModel {
     // precedence.
     Json extra = Json::object();
 
-    static const std::vector<FieldDescription>& schema() {
+    static const std::vector<FieldSchema>& schema() {
         return derived_type::schema();
     }
 
@@ -88,12 +101,12 @@ enum class TextMode { list, table, markdown };
 template <JsonModelLike Model>
 class Schema {
     template <typename T>
-    using Columns = std::array<T, FieldDescription::FIELD_SIZE>;
+    using Columns = std::array<T, FieldSchema::FIELD_SIZE>;
 
     inline static constexpr Columns<std::string_view> HEADERS{
-        "field", "types", "optional", "nullable", "elements", "extra"};
+        "path", "types", "required", "nullable", "constraints", "description"};
 
-    static void collect_rows(const FieldDescription& description,
+    static void collect_rows(const FieldSchema& description,
                              const std::string& prefix,
                              std::vector<Columns<std::string>>& table);
 
@@ -106,7 +119,7 @@ class Schema {
     static std::string make_border(const Columns<size_t>& widths);
 
 public:
-    const std::vector<FieldDescription>& as_fields() const;
+    const std::vector<FieldSchema>& as_fields() const;
 
     std::string as_text(TextMode mode = TextMode::list) const;
 
@@ -115,7 +128,7 @@ public:
 
 template <JsonModelLike Model>
 inline void Schema<Model>::collect_rows(
-    const FieldDescription& description, const std::string& prefix,
+    const FieldSchema& description, const std::string& prefix,
     std::vector<Columns<std::string>>& table) {
     auto row = description.to_fields();
     if (!prefix.empty()) {
@@ -179,7 +192,7 @@ inline std::string Schema<Model>::make_border(const Columns<size_t>& widths) {
 }
 
 template <JsonModelLike Model>
-inline const std::vector<FieldDescription>& Schema<Model>::as_fields() const {
+inline const std::vector<FieldSchema>& Schema<Model>::as_fields() const {
     return JsonModel<Model>::schema();
 }
 template <JsonModelLike Model>

@@ -3,47 +3,45 @@
 #include <gtest/gtest.h>
 
 namespace {
-using dsapi::FieldDescription;
+using dsapi::FieldSchema;
 using dsapi::JsonModel;
 using dsapi::Schema;
 using dsapi::TextMode;
 
 struct NestedModel : JsonModel<NestedModel> {
-    static const std::vector<FieldDescription>& schema() {
-        static const std::vector<FieldDescription> fields{
+    static const std::vector<FieldSchema>& schema() {
+        static const std::vector<FieldSchema> fields{
             {"request",
+             {},
+             true,
              "object",
              false,
-             false,
-             {{"id", "string", false, true, {}, "required id"},
+             {{"id", {}, true, "string", true, {}, "required id"},
               {"options",
-               "object",
-               true,
+               {},
                false,
-               {{"enabled", "bool", true, true, {}, "flag"}},
+               "object",
+               false,
+               {{"enabled", {}, false, "bool", true, {}, "flag"}},
                ""}},
              "root"},
-            {"status", "string", false, false, {}, ""},
+            {"status", {}, true, "string", false, {}, ""},
         };
         return fields;
     }
 };
 
 struct EmptyModel : JsonModel<EmptyModel> {
-    static const std::vector<FieldDescription>& schema() {
-        static const std::vector<FieldDescription> fields;
+    static const std::vector<FieldSchema>& schema() {
+        static const std::vector<FieldSchema> fields;
         return fields;
     }
 };
 
 struct MarkdownModel : JsonModel<MarkdownModel> {
-    static const std::vector<FieldDescription>& schema() {
-        static const std::vector<FieldDescription> fields{
-            {"value",
-             "string|integer",
-             false,
-             false,
-             {},
+    static const std::vector<FieldSchema>& schema() {
+        static const std::vector<FieldSchema> fields{
+            {"value", {}, true, "string|integer", false, {},
              "a\\b|c\r\nnext\nline\rlast"},
         };
         return fields;
@@ -51,7 +49,7 @@ struct MarkdownModel : JsonModel<MarkdownModel> {
 };
 
 struct SchemaOnlyModel {
-    static const std::vector<FieldDescription>& schema();
+    static const std::vector<FieldSchema>& schema();
 };
 
 template <typename Model>
@@ -63,11 +61,11 @@ static_assert(!SupportsSchema<SchemaOnlyModel>);
 TEST(SchemaText, list_is_default_and_flattens_nested_fields) {
     const Schema<NestedModel> schema;
     const auto expected =
-        "| request | object | false | false | id,options | root |\n"
-        "| request.id | string | false | true |  | required id |\n"
-        "| request.options | object | true | false | enabled |  |\n"
-        "| request.options.enabled | bool | true | true |  | flag |\n"
-        "| status | string | false | false |  |  |\n";
+        "| request | object | true | false | id,options | root |\n"
+        "| request.id | string | true | true |  | required id |\n"
+        "| request.options | object | false | false | enabled |  |\n"
+        "| request.options.enabled | bool | false | true |  | flag |\n"
+        "| status | string | true | false |  |  |\n";
 
     EXPECT_EQ(schema.as_text(), expected);
     EXPECT_EQ(schema.as_text(TextMode::list), expected);
@@ -77,36 +75,36 @@ TEST(SchemaText, table_pads_each_column_to_the_widest_cell) {
     const Schema<NestedModel> schema;
     EXPECT_EQ(
         schema.as_text(TextMode::table),
-        R"(+-------------------------+--------+----------+----------+------------+-------------+
-| field                   | types  | optional | nullable | elements   | extra       |
-+-------------------------+--------+----------+----------+------------+-------------+
-| request                 | object | false    | false    | id,options | root        |
-| request.id              | string | false    | true     |            | required id |
-| request.options         | object | true     | false    | enabled    |             |
-| request.options.enabled | bool   | true     | true     |            | flag        |
-| status                  | string | false    | false    |            |             |
-+-------------------------+--------+----------+----------+------------+-------------+
+        R"(+-------------------------+--------+----------+----------+-------------+-------------+
+| path                    | types  | required | nullable | constraints | description |
++-------------------------+--------+----------+----------+-------------+-------------+
+| request                 | object | true     | false    | id,options  | root        |
+| request.id              | string | true     | true     |             | required id |
+| request.options         | object | false    | false    | enabled     |             |
+| request.options.enabled | bool   | false    | true     |             | flag        |
+| status                  | string | true     | false    |             |             |
++-------------------------+--------+----------+----------+-------------+-------------+
 )");
 }
 
 TEST(SchemaText, markdown_uses_a_header_and_unpadded_rows) {
     const Schema<NestedModel> schema;
     EXPECT_EQ(schema.as_text(TextMode::markdown),
-              "| field | types | optional | nullable | elements | extra |\n"
+              "| path | types | required | nullable | constraints | description |\n"
               "|---|---|---|---|---|---|\n"
-              "| request | object | false | false | id,options | root |\n"
-              "| request.id | string | false | true |  | required id |\n"
-              "| request.options | object | true | false | enabled |  |\n"
-              "| request.options.enabled | bool | true | true |  | flag |\n"
-              "| status | string | false | false |  |  |\n");
+              "| request | object | true | false | id,options | root |\n"
+              "| request.id | string | true | true |  | required id |\n"
+              "| request.options | object | false | false | enabled |  |\n"
+              "| request.options.enabled | bool | false | true |  | flag |\n"
+              "| status | string | true | false |  |  |\n");
 }
 
 TEST(SchemaText, markdown_keeps_pipes_and_line_breaks_inside_cells) {
     const Schema<MarkdownModel> schema;
     EXPECT_EQ(schema.as_text(TextMode::markdown),
-              "| field | types | optional | nullable | elements | extra |\n"
+              "| path | types | required | nullable | constraints | description |\n"
               "|---|---|---|---|---|---|\n"
-              "| value | string\\|integer | false | false |  | "
+              "| value | string\\|integer | true | false |  | "
               "a\\\\b\\|c<br>next<br>line<br>last |\n");
 }
 
@@ -114,11 +112,11 @@ TEST(SchemaText, empty_schema_only_emits_headers_in_table_modes) {
     const Schema<EmptyModel> schema;
     EXPECT_TRUE(schema.as_text().empty());
     EXPECT_EQ(schema.as_text(TextMode::table),
-              "+-------+-------+----------+----------+----------+-------+\n"
-              "| field | types | optional | nullable | elements | extra |\n"
-              "+-------+-------+----------+----------+----------+-------+\n");
+              "+------+-------+----------+----------+-------------+-------------+\n"
+              "| path | types | required | nullable | constraints | description |\n"
+              "+------+-------+----------+----------+-------------+-------------+\n");
     EXPECT_EQ(schema.as_text(TextMode::markdown),
-              "| field | types | optional | nullable | elements | extra |\n"
+              "| path | types | required | nullable | constraints | description |\n"
               "|---|---|---|---|---|---|\n");
 }
 }  // namespace
