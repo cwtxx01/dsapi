@@ -1,6 +1,6 @@
 # dsapi
 
-DeepSeek API 的 C++17 协议类型与解析库，字段参考[官方 API 文档](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)。库不发送 HTTP 请求，也不处理 SSE 分帧、URL 编码、multipart 编码或音频解码。
+DeepSeek API 的 C++20 协议类型与解析库，字段参考[官方 API 文档](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)。库不发送 HTTP 请求，也不处理 SSE 分帧、URL 编码、multipart 编码或音频解码。
 
 | 接口 | 头文件（`dsapi/` 下） |
 | --- | --- |
@@ -49,6 +49,8 @@ python scripts/chat.py
 
 ## 构建与测试
 
+需要 CMake 3.28 或更高版本，以及支持 C++20（包括 Concepts）的编译器。
+
 CMake 配置时只运行一次 `git describe`。生成的 `<dsapi/dsapi_predef.hpp>` 中，`dsapi::DSAPI_GIT_DESCRIPTION` 保留完整结果（如 `v1.2.3-2-g37d3fa-dirty`）；如果描述以 `v1.2.3` 或 `1.2.3` 这样的版本号开头，`PROJECT_VERSION` 和 `dsapi::DSAPI_VERSION_STR` 就是 `1.2.3`，否则为 `0.0.0`。没有可达标签时仅显示短哈希及可选的 `-dirty`，没有 Git 信息时为空。提交、标签或工作区状态变化后，重新配置即可更新版本。
 
 ```sh
@@ -68,7 +70,7 @@ ctest --test-dir build --output-on-failure
 
 安装后的示例源码可独立构建。安装不会复制示例可执行文件、运行脚本或安装 Python 依赖。
 
-消费项目可通过 `CMAKE_PREFIX_PATH` 指定安装前缀，并链接导出的目标：
+消费项目可通过 `CMAKE_PREFIX_PATH` 指定安装前缀。链接导出的 `dsapi::dsapi_static` 目标时，CMake 会将 C++20 的最低标准要求传递给消费目标：
 
 ```cmake
 find_package(dsapi CONFIG REQUIRED)

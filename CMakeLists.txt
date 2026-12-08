@@ -58,7 +58,7 @@ PUBLIC
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
-target_compile_features(dsapi PUBLIC cxx_std_17)
+target_compile_features(dsapi PUBLIC cxx_std_20)
 
 target_compile_options(dsapi
 PRIVATE
@@ -78,7 +78,7 @@ PUBLIC
 add_library(dsapi::dsapi ALIAS dsapi)
 
 add_library(dsapi_static STATIC $<TARGET_OBJECTS:dsapi>)
-target_compile_features(dsapi_static PUBLIC cxx_std_17)
+target_compile_features(dsapi_static PUBLIC cxx_std_20)
 target_link_libraries(dsapi_static PUBLIC nlohmann_json::nlohmann_json)
 
 target_include_directories(dsapi_static
@@ -103,7 +103,7 @@ if(DSAPI_TEST)
 
     target_link_libraries(dsapi_ut
     PRIVATE
-        dsapi::dsapi
+        dsapi::dsapi_static
         GTest::gtest_main
     )
 
