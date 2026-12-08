@@ -17,8 +17,9 @@ struct LiteralHash {
 };
 }  // namespace
 
-std::string_view Literal::make(std::string_view key) {
-    static std::unordered_set<std::string, LiteralHash, std::equal_to<>> literals;
+std::string_view Literal::from(std::string_view key) {
+    static std::unordered_set<std::string, LiteralHash, std::equal_to<>>
+        literals;
     static std::shared_mutex mutex;
 
     {

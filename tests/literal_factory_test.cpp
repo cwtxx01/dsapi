@@ -22,21 +22,20 @@ TEST(Literal, accepts_strings_views_and_string_literals) {
 }
 
 TEST(Literal, keeps_one_owned_copy_across_insertions) {
-    const auto interned = Literal::make(std::string("stable literal"));
+    const auto interned = Literal::from(std::string("stable literal"));
     for (int i = 0; i < 1024; ++i) {
-        Literal::make("literal " + std::to_string(i));
+        Literal::from("literal " + std::to_string(i));
     }
 
     EXPECT_EQ(interned, "stable literal");
-    EXPECT_EQ(interned.data(), Literal::make("stable literal").data());
+    EXPECT_EQ(interned.data(), Literal::from("stable literal").data());
 }
 
 TEST(Literal, concurrent_calls_share_the_same_storage) {
     std::array<std::future<std::string_view>, 4> results;
     for (auto& result : results) {
-        result = std::async(std::launch::async, [] {
-            return Literal::make("concurrent literal");
-        });
+        result = std::async(std::launch::async,
+                            [] { return Literal::from("concurrent literal"); });
     }
 
     const auto interned = results.front().get();

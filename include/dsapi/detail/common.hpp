@@ -54,11 +54,11 @@ class Literal {
     std::string_view literal_;
 
 public:
-    explicit Literal(std::string_view key) : literal_(make(key)) {}
+    explicit Literal(std::string_view key) : literal_(from(key)) {}
 
     operator std::string_view() const noexcept { return literal_; }
 
-    static std::string_view make(std::string_view);
+    static std::string_view from(std::string_view);
 };
 
 }  // namespace dsapi
